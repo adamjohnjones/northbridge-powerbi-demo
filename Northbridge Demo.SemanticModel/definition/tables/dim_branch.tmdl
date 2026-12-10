@@ -1,0 +1,33 @@
+table dim_branch
+	lineageTag: 6ee9fd0d-f95d-4e4b-9c32-737038b3211e
+
+	column branch_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: 630cf6d7-0130-41a1-a28d-b6c15bbd3f34
+		summarizeBy: none
+		sourceColumn: branch_id
+
+	column branch
+		dataType: string
+		lineageTag: a9672cc9-bf15-4bde-ad59-3f689d377349
+		summarizeBy: none
+		sourceColumn: branch
+
+	column region
+		dataType: string
+		lineageTag: 2e6a2a26-e7ec-411e-b5d1-98638a143deb
+		summarizeBy: none
+		sourceColumn: region
+
+	partition dim_branch = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DemoFolder & "dim_branch.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"branch_id", Int64.Type}, {"branch", type text}, {"region", type text}}, "en-US")
+				in
+				    Typed
+

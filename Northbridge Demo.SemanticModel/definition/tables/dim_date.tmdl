@@ -1,0 +1,76 @@
+table dim_date
+	lineageTag: 873be0aa-5c7c-4d93-8ab9-3226d3030ac4
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isUnique
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: eee9ed6a-bfaf-4850-95ce-9c03e433b2eb
+		summarizeBy: none
+		sourceColumn: date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: e7e7d122-97cb-47bb-909d-11453f2220cb
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: 56e32a36-f8d8-4f9f-a37f-8a7ba89fa45a
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		lineageTag: 8d1b2f9e-17bd-483f-bcaa-c204d1c61eff
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column month
+		dataType: string
+		lineageTag: 721735ae-478d-4378-850e-f31a51a3c133
+		summarizeBy: none
+		sourceColumn: month
+		sortByColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: 37bbc45b-7ba9-429e-a5bb-16626d132d5f
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column week
+		dataType: int64
+		formatString: 0
+		lineageTag: 64c26fe8-5940-46c3-8dde-22f13fc97373
+		summarizeBy: none
+		sourceColumn: week
+
+	column weekday
+		dataType: string
+		lineageTag: 3567c9ff-c21e-479f-bb30-cc2259aa2845
+		summarizeBy: none
+		sourceColumn: weekday
+
+	column is_weekend
+		dataType: int64
+		formatString: 0
+		lineageTag: 20d9ba2d-ab3a-4008-89a9-53990f3ab874
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DemoFolder & "dim_date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"month_num", Int64.Type}, {"month", type text}, {"year_month", type text}, {"week", Int64.Type}, {"weekday", type text}, {"is_weekend", Int64.Type}}, "en-US")
+				in
+				    Typed
+

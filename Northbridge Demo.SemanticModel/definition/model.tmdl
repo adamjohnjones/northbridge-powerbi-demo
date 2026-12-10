@@ -1,0 +1,24 @@
+model Model
+	culture: en-GB
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table dim_date
+ref table dim_branch
+ref table dim_customer
+ref table dim_product
+ref table fact_sales
+ref table fact_stock_snapshot
+ref table dq_checks
+ref table _Measures
+ref table _Refresh
+
+ref cultureInfo en-GB
+

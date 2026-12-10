@@ -1,0 +1,371 @@
+/// Home table for all report measures
+table _Measures
+	lineageTag: 44833c01-7c48-44f4-9d2e-113830f853ac
+
+	measure Revenue = SUM(fact_sales[line_revenue])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: ee8f277b-afc2-497e-aa09-a91d52363ffd
+
+	measure Cost = SUM(fact_sales[line_cost])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: 27d9b567-8f08-4473-9c68-33e7e22b8130
+
+	measure 'Gross Margin' = [Revenue] - [Cost]
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: fb2b164d-6387-4444-b9dd-e32a4c5a83f5
+
+	measure 'Gross Margin %' = DIVIDE([Gross Margin], [Revenue])
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: cbf1f72e-8b17-41b4-9f10-7509d722d107
+
+	measure Orders = DISTINCTCOUNT(fact_sales[order_id])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: c6822c49-9f33-41a2-92ef-238975761984
+
+	measure 'Avg Order Value' = DIVIDE([Revenue], [Orders])
+		formatString: #,0.00
+		displayFolder: Sales
+		lineageTag: 2603f0d8-8df3-4244-80f2-b07c7d15ce3e
+
+	measure 'Units Sold' = SUM(fact_sales[quantity])
+		formatString: #,0
+		displayFolder: Sales
+		lineageTag: cf20e722-b991-4db7-a152-13a5770ab16b
+
+	measure 'Revenue LY' = CALCULATE([Revenue], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: #,0
+		displayFolder: Time Intelligence
+		lineageTag: 73a6666b-4003-4315-aa02-df4fd1ce2d30
+
+	measure 'Revenue YoY %' = DIVIDE([Revenue] - [Revenue LY], [Revenue LY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: ed0aac16-66c7-4f2c-83e2-be0c668f10a2
+
+	measure 'Revenue YTD' = TOTALYTD([Revenue], dim_date[date])
+		formatString: #,0
+		displayFolder: Time Intelligence
+		lineageTag: 78dc2ece-5643-4cde-896d-536541266fff
+
+	measure 'Avg Discount %' = DIVIDE(SUMX(fact_sales, fact_sales[line_revenue] * fact_sales[discount_pct]), [Revenue])
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: f419823a-30fe-4434-9532-bb273c56b193
+
+	measure 'Stock Value' = SUM(fact_stock_snapshot[stock_value])
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 56156f79-ceb5-46b4-accd-6911ec97b38e
+
+	measure 'Units On Hand' = SUM(fact_stock_snapshot[units_on_hand])
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 82cf61f1-94c0-4e48-b919-005691db0341
+
+	measure 'Below Reorder Rows' =
+			COUNTROWS(FILTER(fact_stock_snapshot,
+			    fact_stock_snapshot[units_on_hand] < fact_stock_snapshot[reorder_level]))
+		formatString: #,0
+		displayFolder: Stock
+		lineageTag: 5d6299df-080d-4021-9cdf-1755880f7bd4
+
+	measure 'Stock Health %' = 1 - DIVIDE([Below Reorder Rows], COUNTROWS(fact_stock_snapshot))
+		formatString: 0.0%
+		displayFolder: Stock
+		lineageTag: b770335b-f0b5-4c18-9a42-20f69ed518ca
+
+	measure 'Months of Cover' = DIVIDE(SUM(fact_stock_snapshot[units_on_hand]), SUM(fact_stock_snapshot[units_sold_month]))
+		formatString: 0.0
+		displayFolder: Stock
+		lineageTag: 3bf88263-4a4f-455c-b030-2445fcf08ea3
+
+	measure 'Top Customer Share %' =
+			VAR top1 = MAXX(TOPN(1, VALUES(dim_customer[customer_id]), [Revenue]), [Revenue])
+			RETURN DIVIDE(top1, CALCULATE([Revenue], ALL(dim_customer)))
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: c17783db-68d6-4327-9175-aa544de4de6e
+
+	measure 'Gross Margin % LY' = CALCULATE([Gross Margin %], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: 0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 030af513-bc83-48e4-bd24-db57c68dbcb2
+
+	/// Change in margin percentage points vs same period last year
+	measure 'Gross Margin % YoY (pts)' = IF(NOT ISBLANK([Gross Margin % LY]), [Gross Margin %] - [Gross Margin % LY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: 7114fd7d-ba97-4121-b6ca-3b9e43f9d2de
+
+	measure 'Orders LY' = CALCULATE([Orders], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: #,0
+		displayFolder: Time Intelligence
+		lineageTag: 2ae6cf04-0250-41fa-a57d-fb8545d6a1a3
+
+	measure 'Orders YoY %' = DIVIDE([Orders] - [Orders LY], [Orders LY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: af399e18-334e-45f9-8f0f-17c6e93be2dc
+
+	measure 'Avg Order Value LY' = CALCULATE([Avg Order Value], SAMEPERIODLASTYEAR(dim_date[date]))
+		formatString: #,0.00
+		displayFolder: Time Intelligence
+		lineageTag: b162feac-f2ce-4759-b928-b747068b32d5
+
+	measure 'Avg Order Value YoY %' = DIVIDE([Avg Order Value] - [Avg Order Value LY], [Avg Order Value LY])
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Time Intelligence
+		lineageTag: bc57ed8b-fbf3-46ec-8fe4-0484cf1f59f5
+
+	/// Latest month-end snapshot in the current filter context
+	measure 'Latest Snapshot Date' = MAX(fact_stock_snapshot[snapshot_date])
+		formatString: d mmm yyyy
+		displayFolder: Stock (latest month)
+		lineageTag: 0feeac13-f2ef-475d-8524-e0b9662c2299
+
+	measure 'Stock Value (Latest)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE([Stock Value], fact_stock_snapshot[snapshot_date] = d)
+		formatString: #,0
+		displayFolder: Stock (latest month)
+		lineageTag: 60b571ed-f7e0-4c47-a8c4-1c6403293d23
+
+	measure 'Units On Hand (Latest)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE([Units On Hand], fact_stock_snapshot[snapshot_date] = d)
+		formatString: #,0
+		displayFolder: Stock (latest month)
+		lineageTag: ea531717-8746-4a95-a592-95e8063a5403
+
+	/// Share of branch x product lines below reorder level at the latest month-end
+	measure '% Below Reorder (Latest)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE(DIVIDE([Below Reorder Rows], COUNTROWS(fact_stock_snapshot)), fact_stock_snapshot[snapshot_date] = d)
+		formatString: 0.0%
+		displayFolder: Stock (latest month)
+		lineageTag: c7c771f9-3fdb-46f1-8bb2-77baba11c174
+
+	/// Units on hand / units sold in the month, at the latest month-end
+	measure 'Months of Cover (Latest)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE([Months of Cover], fact_stock_snapshot[snapshot_date] = d)
+		formatString: 0.0
+		displayFolder: Stock (latest month)
+		lineageTag: 9ed47c82-67b5-483f-af18-cf6192f346e4
+
+	/// Matrix background: magenta tint < 1 month (alert), teal tint 1-3, amber tint > 3
+	measure 'Cover Colour' =
+			VAR c = [Months of Cover (Latest)]
+			RETURN SWITCH(TRUE(), ISBLANK(c), BLANK(), c < 1, "#F7C1DE", c <= 3, "#C4EEEA", "#FCE3B5")
+		displayFolder: Stock (latest month)
+		lineageTag: 5153a27e-ea40-4a01-8c81-4c8207ab1e56
+
+	/// Units needed to get back to reorder level; blank when not below reorder
+	measure 'Units Short (Latest)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE(
+			    SUMX(FILTER(fact_stock_snapshot, fact_stock_snapshot[units_on_hand] < fact_stock_snapshot[reorder_level]),
+			        fact_stock_snapshot[reorder_level] - fact_stock_snapshot[units_on_hand]),
+			    fact_stock_snapshot[snapshot_date] = d)
+		formatString: #,0
+		displayFolder: Stock (latest month)
+		lineageTag: 90af4b08-4d4f-48e6-9fa7-01010945a9f5
+
+	measure 'On Hand (Below Reorder)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE(
+			    SUMX(FILTER(fact_stock_snapshot, fact_stock_snapshot[units_on_hand] < fact_stock_snapshot[reorder_level]),
+			        fact_stock_snapshot[units_on_hand]),
+			    fact_stock_snapshot[snapshot_date] = d)
+		formatString: #,0
+		displayFolder: Stock (latest month)
+		lineageTag: 1e38a7a0-227d-4854-b199-caf72455080b
+
+	/// Stock value in lines with more than 6 months of cover (or no sales this month)
+	measure 'Overstock Value (Latest)' =
+			VAR d = [Latest Snapshot Date]
+			RETURN CALCULATE(
+			    SUMX(FILTER(fact_stock_snapshot,
+			            fact_stock_snapshot[units_on_hand] > 0
+			            && (fact_stock_snapshot[units_sold_month] = 0
+			                || fact_stock_snapshot[units_on_hand] > 6 * fact_stock_snapshot[units_sold_month])),
+			        fact_stock_snapshot[stock_value]),
+			    fact_stock_snapshot[snapshot_date] = d)
+		formatString: #,0
+		displayFolder: Stock (latest month)
+		lineageTag: 2fc72f5e-3a3f-4251-a9b4-d28b4f0cc026
+
+	/// Months of cover across overstocked lines only (blank where nothing sold)
+	measure 'Cover (Overstock)' =
+			VAR d = [Latest Snapshot Date]
+			VAR rows_ = CALCULATETABLE(
+			    FILTER(fact_stock_snapshot,
+			        fact_stock_snapshot[units_on_hand] > 0
+			        && (fact_stock_snapshot[units_sold_month] = 0
+			            || fact_stock_snapshot[units_on_hand] > 6 * fact_stock_snapshot[units_sold_month])),
+			    fact_stock_snapshot[snapshot_date] = d)
+			RETURN DIVIDE(SUMX(rows_, fact_stock_snapshot[units_on_hand]), SUMX(rows_, fact_stock_snapshot[units_sold_month]))
+		formatString: 0.0
+		displayFolder: Stock (latest month)
+		lineageTag: da20169c-7d67-4c14-b9d9-ad114d7fe599
+
+	measure 'Overstock Share %' = DIVIDE([Overstock Value (Latest)], [Stock Value (Latest)])
+		formatString: 0%
+		displayFolder: Stock (latest month)
+		lineageTag: 6c34dd86-62f1-4e07-bd60-d31279f7310e
+
+	/// Products earning under 10% gross margin in the current filter context
+	measure 'Low Margin Products' =
+			COUNTROWS(
+			    FILTER(VALUES(dim_product[product_id]),
+			        NOT ISBLANK([Revenue]) && [Gross Margin %] < 0.10))
+		formatString: #,0
+		displayFolder: Margin
+		lineageTag: 58d1f32d-0528-4c3c-a9af-c351980fd41f
+
+	measure 'Low Margin Revenue Share %' =
+			DIVIDE(
+			    SUMX(FILTER(VALUES(dim_product[product_id]), [Gross Margin %] < 0.10), [Revenue]),
+			    [Revenue])
+		formatString: 0.0%
+		displayFolder: Margin
+		lineageTag: 9481c8b2-c7b6-40d3-a868-b7f609de98a3
+
+	measure 'Low Margin Callout' =
+			VAR n = [Low Margin Products]
+			VAR share = [Low Margin Revenue Share %]
+			RETURN IF(n > 0,
+			    FORMAT(n, "0") & " products earn under 10% margin but account for " & FORMAT(share, "0.0%") & " of revenue",
+			    "No products earn under 10% margin")
+		displayFolder: Margin
+		lineageTag: 9a54db9e-5954-48ef-8db0-11eb17f6df5b
+
+	measure 'Margin Rank (Lowest First)' =
+			IF(NOT ISBLANK([Revenue]),
+			    RANKX(FILTER(ALLSELECTED(dim_product), NOT ISBLANK([Revenue])),
+			        [Gross Margin %], , ASC, Dense))
+		formatString: 0
+		displayFolder: Margin
+		lineageTag: edba41d0-a4bc-45f8-8991-0963e8b0cade
+
+	measure 'Bottom 10 Revenue' = IF([Margin Rank (Lowest First)] <= 10, [Revenue])
+		formatString: #,0
+		displayFolder: Margin
+		lineageTag: 98be2d61-e6f3-4d10-8318-152d7937fe86
+
+	measure 'Bottom 10 Gross Margin %' = IF([Margin Rank (Lowest First)] <= 10, [Gross Margin %])
+		formatString: 0.0%
+		displayFolder: Margin
+		lineageTag: a47b90b0-1674-491d-9efa-97c7637a3595
+
+	measure 'Bottom 10 Avg Discount %' = IF([Margin Rank (Lowest First)] <= 10, [Avg Discount %])
+		formatString: 0.0%
+		displayFolder: Margin
+		lineageTag: bb70fed3-e80a-4acf-ada8-6d4daae73c1b
+
+	/// Magenta when a bar's average discount is more than 25% above the overall average
+	measure 'Discount Alert Colour' =
+			VAR overall = CALCULATE([Avg Discount %], ALLSELECTED())
+			RETURN IF([Avg Discount %] > overall * 1.25, "#E83E9C", "#14388A")
+		displayFolder: Margin
+		lineageTag: a6abe0ec-a303-496c-b3fe-b53d8940cf5f
+
+	measure 'Last Refreshed' = MAX('_Refresh'[Last Refreshed])
+		formatString: d mmm yyyy hh:nn
+		displayFolder: Data trust
+		lineageTag: b4e8fdac-fcaf-4af1-a29c-7f251392a9fd
+
+	/// Issue count recalculated from the model for checks the model can run; blank for pipeline checks. Duplicate order lines = rows identical in every column.
+	measure 'DQ Live Issues' =
+			SWITCH(SELECTEDVALUE(dq_checks[check]),
+			    "Sales: missing customer_id",
+			        COUNTROWS(FILTER(fact_sales, ISBLANK(RELATED(dim_customer[customer_id])))) + 0,
+			    "Sales: negative quantity",
+			        COUNTROWS(FILTER(fact_sales, fact_sales[quantity] < 0)) + 0,
+			    "Sales: duplicate order lines",
+			        COUNTROWS(fact_sales) - COUNTROWS(DISTINCT(fact_sales)),
+			    "Stock: negative units_on_hand",
+			        COUNTROWS(FILTER(fact_stock_snapshot, fact_stock_snapshot[units_on_hand] < 0)) + 0,
+			    "Product: price below cost",
+			        COUNTROWS(FILTER(dim_product, dim_product[list_price] < dim_product[unit_cost])) + 0,
+			    BLANK())
+		formatString: #,0
+		displayFolder: Data trust
+		lineageTag: 5be37e92-6669-40d4-8667-c3b23328441a
+
+	measure 'DQ Is Live' = NOT ISBLANK([DQ Live Issues])
+		displayFolder: Data trust
+		lineageTag: 4912e8fd-7994-4465-82b8-44300444baf4
+
+	measure 'DQ Issues' =
+			IF(HASONEVALUE(dq_checks[check]),
+			    IF([DQ Is Live], [DQ Live Issues], SUM(dq_checks[issue_count])))
+		formatString: #,0
+		displayFolder: Data trust
+		lineageTag: fe1bc2bb-4bca-4b8a-8466-72573c940746
+
+	/// Live checks: 0 issues = GREEN, up to 1% of rows = AMBER, more = RED. Pipeline checks use the logged status.
+	measure 'DQ Status' =
+			IF(HASONEVALUE(dq_checks[check]),
+			    IF([DQ Is Live],
+			        VAR n = [DQ Live Issues]
+			        VAR rowsChecked = SWITCH(SELECTEDVALUE(dq_checks[table]),
+			            "fact_sales", COUNTROWS(fact_sales),
+			            "fact_stock_snapshot", COUNTROWS(fact_stock_snapshot),
+			            "dim_product", COUNTROWS(dim_product))
+			        RETURN SWITCH(TRUE(), n = 0, "GREEN", n <= rowsChecked * 0.01, "AMBER", "RED"),
+			        SELECTEDVALUE(dq_checks[status])))
+		displayFolder: Data trust
+		lineageTag: 1e90f3c7-d74f-424e-86d4-e664667f0705
+
+	measure 'DQ Status Label' = SWITCH([DQ Status], "GREEN", "● Green", "AMBER", "● Amber", "RED", "● Red")
+		displayFolder: Data trust
+		lineageTag: 33aa9671-8298-41ad-9f16-0b3f22e6a4f2
+
+	measure 'DQ Status Colour' = SWITCH([DQ Status], "GREEN", "#2FB7AD", "AMBER", "#F2A93B", "RED", "#E83E9C")
+		displayFolder: Data trust
+		lineageTag: 5acfa514-3391-4946-ba59-38c9489744a0
+
+	measure 'DQ Source' =
+			IF(HASONEVALUE(dq_checks[check]),
+			    IF([DQ Is Live], "Model: recalculated on every refresh", "Pipeline log (sample value)"))
+		displayFolder: Data trust
+		lineageTag: 36dc6534-81b6-4cb1-a9ac-8b328da60184
+
+	measure 'DQ Checked At' =
+			IF(HASONEVALUE(dq_checks[check]),
+			    IF([DQ Is Live], [Last Refreshed], MAX(dq_checks[checked_at])))
+		formatString: d mmm yyyy hh:nn
+		displayFolder: Data trust
+		lineageTag: c81d8b53-25d5-423c-8f3c-33c9f86b363f
+
+	measure 'Checks Green' = COUNTROWS(FILTER(VALUES(dq_checks[check]), [DQ Status] = "GREEN")) + 0
+		formatString: 0
+		displayFolder: Data trust
+		lineageTag: 60bdc43c-2979-4423-9f92-b04dae0b6327
+
+	measure 'Checks Amber' = COUNTROWS(FILTER(VALUES(dq_checks[check]), [DQ Status] = "AMBER")) + 0
+		formatString: 0
+		displayFolder: Data trust
+		lineageTag: 5968b476-dd69-43b4-b022-f09e25041dda
+
+	measure 'Checks Red' = COUNTROWS(FILTER(VALUES(dq_checks[check]), [DQ Status] = "RED")) + 0
+		formatString: 0
+		displayFolder: Data trust
+		lineageTag: 771e749b-5895-4b52-9dca-162ce3d58a1d
+
+	column _
+		isHidden
+		lineageTag: 329f878e-0726-4533-8816-6c2154f2b217
+		isNameInferred
+		sourceColumn: [_]
+
+	partition _Measures = calculated
+		mode: import
+		source = ROW("_", BLANK())
+

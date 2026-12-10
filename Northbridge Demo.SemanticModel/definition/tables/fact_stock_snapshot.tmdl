@@ -1,0 +1,62 @@
+table fact_stock_snapshot
+	lineageTag: 3fdaafbc-76ff-4fcc-a207-3dc212b4a914
+
+	column snapshot_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1178d2f8-7228-48a3-9123-49d0b1dd00c9
+		summarizeBy: none
+		sourceColumn: snapshot_date
+
+	column branch_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4c8aba78-f052-43dd-96f8-0f634942ada7
+		summarizeBy: none
+		sourceColumn: branch_id
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 4334c22b-2493-4d97-986a-2cd57b37bf04
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column units_on_hand
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6ef75bdd-3ff5-4c9d-8624-d93b46289e3b
+		summarizeBy: sum
+		sourceColumn: units_on_hand
+
+	column units_sold_month
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30c24ae5-e6bf-459d-ab2b-239745b52302
+		summarizeBy: sum
+		sourceColumn: units_sold_month
+
+	column reorder_level
+		dataType: int64
+		formatString: #,0
+		lineageTag: 4e08dc4b-795e-4a3d-8000-a51533fb0b04
+		summarizeBy: none
+		sourceColumn: reorder_level
+
+	column stock_value
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 258d9384-eef1-4a48-8e11-16c788f963e8
+		summarizeBy: sum
+		sourceColumn: stock_value
+
+	partition fact_stock_snapshot = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DemoFolder & "fact_stock_snapshot.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"snapshot_date", type date}, {"branch_id", Int64.Type}, {"product_id", Int64.Type}, {"units_on_hand", Int64.Type}, {"units_sold_month", Int64.Type}, {"reorder_level", Int64.Type}, {"stock_value", Currency.Type}}, "en-US")
+				in
+				    Typed
+

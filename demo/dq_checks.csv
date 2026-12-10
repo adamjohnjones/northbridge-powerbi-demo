@@ -1,0 +1,9 @@
+check,table,issue_count,status,checked_at
+Sales: missing customer_id,fact_sales,0,GREEN,2026-11-30
+Sales: negative quantity,fact_sales,0,GREEN,2026-11-30
+Sales: duplicate order lines,fact_sales,3,AMBER,2026-11-30
+Stock: negative units_on_hand,fact_stock_snapshot,0,GREEN,2026-11-30
+Product: price below cost,dim_product,0,GREEN,2026-11-30
+Pipeline: ERP extract freshness (hours),pipeline,7,GREEN,2026-11-30
+Pipeline: CRM sync freshness (hours),pipeline,31,AMBER,2026-11-30
+Pipeline: accounting sync failures (7d),pipeline,2,RED,2026-11-30

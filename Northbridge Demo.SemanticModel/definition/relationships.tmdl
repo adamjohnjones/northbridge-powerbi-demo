@@ -1,0 +1,28 @@
+relationship fact_sales_order_date_dim_date_date
+	fromColumn: fact_sales.order_date
+	toColumn: dim_date.date
+
+relationship fact_stock_snapshot_snapshot_date_dim_date_date
+	fromColumn: fact_stock_snapshot.snapshot_date
+	toColumn: dim_date.date
+
+relationship fact_sales_product_id_dim_product_product_id
+	fromColumn: fact_sales.product_id
+	toColumn: dim_product.product_id
+
+relationship fact_stock_snapshot_product_id_dim_product_product_id
+	fromColumn: fact_stock_snapshot.product_id
+	toColumn: dim_product.product_id
+
+relationship fact_sales_customer_id_dim_customer_customer_id
+	fromColumn: fact_sales.customer_id
+	toColumn: dim_customer.customer_id
+
+relationship fact_sales_branch_id_dim_branch_branch_id
+	fromColumn: fact_sales.branch_id
+	toColumn: dim_branch.branch_id
+
+relationship fact_stock_snapshot_branch_id_dim_branch_branch_id
+	fromColumn: fact_stock_snapshot.branch_id
+	toColumn: dim_branch.branch_id
+

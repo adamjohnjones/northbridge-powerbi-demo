@@ -1,0 +1,14 @@
+/// Recalculated on every refresh; holds the refresh timestamp
+table _Refresh
+	isHidden
+	lineageTag: ae5d5ee8-3205-4b86-9aa7-a5d81badf832
+
+	column 'Last Refreshed'
+		lineageTag: 5b0efc09-e79e-4d9a-be70-2a4de889eec7
+		isNameInferred
+		sourceColumn: [Last Refreshed]
+
+	partition _Refresh = calculated
+		mode: import
+		source = ROW("Last Refreshed", NOW())
+

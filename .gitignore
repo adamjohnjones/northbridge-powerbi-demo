@@ -1,0 +1,17 @@
+# Power BI local files (machine-specific, large)
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Binary report: the .pbip project is the source of truth
+*.pbix
+
+# Python
+__pycache__/
+
+# Personal / business files that are not part of the case study
+launch-kit.md
+prospecting-recipe.md
+prospect-tracker.csv
+banner.html
+linkedin-banner.png
+demo/DEMO-SPEC.md

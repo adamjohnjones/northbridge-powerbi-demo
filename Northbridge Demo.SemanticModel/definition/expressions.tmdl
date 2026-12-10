@@ -1,0 +1,4 @@
+/// Folder containing the demo CSVs (with trailing backslash)
+expression DemoFolder = "C:\Users\Venta\OneDrive\Documents\Northbridge-Demo\demo\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 32b81c34-0bb5-4c7c-b549-9c3d229458d0
+

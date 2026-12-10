@@ -1,0 +1,46 @@
+table dim_customer
+	lineageTag: a19436f7-3c51-44a9-82eb-5ab6c858f830
+
+	column customer_id
+		dataType: int64
+		isKey
+		formatString: 0
+		lineageTag: d98ca0ad-65a7-44a4-899e-9fa1775dff62
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column customer_name
+		dataType: string
+		lineageTag: 00a28b02-0feb-49f2-aa42-324fb76a4f88
+		summarizeBy: none
+		sourceColumn: customer_name
+
+	column customer_type
+		dataType: string
+		lineageTag: f99ce96d-5320-4329-8ceb-6d1b58771bca
+		summarizeBy: none
+		sourceColumn: customer_type
+
+	column branch_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f1ab153b-da5d-4b60-9a44-73baec147710
+		summarizeBy: none
+		sourceColumn: branch_id
+
+	column city
+		dataType: string
+		lineageTag: bda1436f-11e6-4f91-8a08-ae64333e2487
+		summarizeBy: none
+		sourceColumn: city
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DemoFolder & "dim_customer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"customer_id", Int64.Type}, {"customer_name", type text}, {"customer_type", type text}, {"branch_id", Int64.Type}, {"city", type text}}, "en-US")
+				in
+				    Typed
+

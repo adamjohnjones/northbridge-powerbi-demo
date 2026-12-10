@@ -1,0 +1,45 @@
+table dq_checks
+	lineageTag: 6f1c7778-6e96-44fd-8d84-7aa3d7118efc
+
+	column check
+		dataType: string
+		lineageTag: c922a719-efc0-4a7c-a90e-3bce44648dd7
+		summarizeBy: none
+		sourceColumn: check
+
+	column table
+		dataType: string
+		lineageTag: 6a64e882-151c-4eb0-8271-f0cdd4ba0f53
+		summarizeBy: none
+		sourceColumn: table
+
+	column issue_count
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30b95a59-152a-4ff5-8a6b-d39aabd738f8
+		summarizeBy: sum
+		sourceColumn: issue_count
+
+	column status
+		dataType: string
+		lineageTag: b1da8cf0-9846-4085-8410-137ca7ee8ce0
+		summarizeBy: none
+		sourceColumn: status
+
+	column checked_at
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 519bc09a-a77c-4900-8ec7-27a4e574c56a
+		summarizeBy: none
+		sourceColumn: checked_at
+
+	partition dq_checks = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DemoFolder & "dq_checks.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"check", type text}, {"table", type text}, {"issue_count", Int64.Type}, {"status", type text}, {"checked_at", type date}}, "en-US")
+				in
+				    Typed
+

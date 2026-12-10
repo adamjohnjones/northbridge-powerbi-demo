@@ -1,0 +1,95 @@
+table fact_sales
+	lineageTag: 96c7c44a-7e51-4263-9c5e-3691d3c9a32c
+
+	column order_id
+		dataType: string
+		lineageTag: 5e7c155f-d966-480a-b823-f81b0a6ad133
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 69fb1939-bce1-49d5-9747-cc81f607a11a
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column branch_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 710f20f4-8f65-419f-8f21-a81da8faedca
+		summarizeBy: none
+		sourceColumn: branch_id
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 40fe83bd-69f2-4f79-8e3c-5622c48e8d39
+		summarizeBy: none
+		sourceColumn: customer_id
+
+	column sales_rep
+		dataType: string
+		lineageTag: 1167a552-30fc-497e-b519-0e573740e857
+		summarizeBy: none
+		sourceColumn: sales_rep
+
+	column product_id
+		dataType: int64
+		formatString: 0
+		lineageTag: f0fdcdcd-10ca-4122-8661-2c3ed8ccdb33
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: 2999e1b0-ca65-441a-b273-a32edf12ca7b
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column unit_price
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 0bc53cb2-ffb7-45b5-8347-5a4583f0d135
+		summarizeBy: none
+		sourceColumn: unit_price
+
+	column discount_pct
+		dataType: double
+		formatString: 0%
+		lineageTag: c43639f2-6484-47fe-ae7b-6c250a5fd7f1
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+	column unit_cost
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: b1ce1e97-4616-4a11-92f8-c2220961ec77
+		summarizeBy: none
+		sourceColumn: unit_cost
+
+	column line_revenue
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 624217ed-f2aa-4ba0-93e6-8dc533c229b1
+		summarizeBy: sum
+		sourceColumn: line_revenue
+
+	column line_cost
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: ba04d5ea-1f1c-46b4-8249-e2da2b4f5816
+		summarizeBy: sum
+		sourceColumn: line_cost
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DemoFolder & "fact_sales.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"order_id", type text}, {"order_date", type date}, {"branch_id", Int64.Type}, {"customer_id", Int64.Type}, {"sales_rep", type text}, {"product_id", Int64.Type}, {"quantity", Int64.Type}, {"unit_price", Currency.Type}, {"discount_pct", Percentage.Type}, {"unit_cost", Currency.Type}, {"line_revenue", Currency.Type}, {"line_cost", Currency.Type}}, "en-US")
+				in
+				    Typed
+
